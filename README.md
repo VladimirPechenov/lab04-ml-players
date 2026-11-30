@@ -6,7 +6,7 @@ ML-классификация стилей игроков, сегментаци�
 **Студент:** Печенов В. В. · **Группа:** ИВТ-465 · **Дата:** 17.11.2026.
 **Стек:** Python / pandas / scikit-learn / matplotlib / Jupyter.
 
-**[Выполненный ноутбук](notebooks/lab04.ipynb)** · **[Отчёт PDF, 7 страниц](docs/report.pdf)** · **[Видео на Google Диске, 2:30](https://drive.google.com/file/d/16_9lB4B5q-uqfK1K0I6sSPdAFcyb1WT4/view?usp=drivesdk)** · **[Release v1.0](https://github.com/VladimirPechenov/lab04-ml-players/releases/tag/v1.0)**
+**[Протокол выполнения с пояснениями к коду](docs/protocol/README.md)** · **[Выполненный ноутбук](notebooks/lab04.ipynb)** · **[Отчёт PDF, 7 страниц](docs/report.pdf)** · **[Видео на Google Диске, 2:30](https://drive.google.com/file/d/16_9lB4B5q-uqfK1K0I6sSPdAFcyb1WT4/view?usp=drivesdk)** · **[Release v1.0](https://github.com/VladimirPechenov/lab04-ml-players/releases/tag/v1.0)**
 
 Видео с поясняющими надписями, без звука; показывает реальные данные, графики и метрики расчёта.
 Просмотр на Диске открыт всем по ссылке. Резервная копия MP4 находится в Release, вне истории Git.

@@ -1,4 +1,4 @@
-"""Run all experiments and save data, figures and a machine-readable audit."""
+"""Запускает эксперимент и сохраняет таблицы, графики и метрики."""
 
 import json
 import platform
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(root=ROOT):
+    """Генерирует сессии, обучает модели и записывает результаты в root."""
     root = Path(root)
     out = root / "results"
     out.mkdir(parents=True, exist_ok=True)
@@ -33,12 +34,15 @@ def run(root=ROOT):
     y = churn_labels(df, X.index)
     X.to_csv(out / "features.csv")
     y.to_csv(out / "labels.csv")
+    # Метки архетипов нужны для внешней проверки уже полученных кластеров.
+    # ARI учитывает случайные совпадения и не зависит от нумерации кластеров.
     k, scores, labels = cluster(X[STYLE_FEATURES])
     truth = df.groupby("player_id").archetype.first().loc[X.index]
     ari = adjusted_rand_score(truth, labels)
     profiles = X.assign(cluster=labels).groupby("cluster").mean()
     profiles["players"] = pd.Series(labels).value_counts().sort_index()
     profiles["share"] = profiles.players / len(X)
+    # Названия выводим из средних значений признаков внутри каждого кластера.
     names = []
     for _, row in profiles.iterrows():
         if row.kills_per_session > 6:
@@ -52,7 +56,8 @@ def run(root=ROOT):
     pd.crosstab(pd.Series(labels, index=X.index, name="cluster"), truth).to_csv(out / "cluster_vs_archetype.csv")
     result = evaluate_churn(X, y)
     test = result["split"]["test"]
-    # Deliberate leakage demonstration on exactly the same test players.
+    # Намеренно берём максимум дня по всей истории на тех же test-игроках.
+    # Если максимум больше 20, визит в окно метки уже состоялся и churn равен 0.
     full_last_day = df.groupby("player_id").day.max().reindex(X.index).to_frame("last_day")
     leak = LogisticRegression().fit(full_last_day.loc[result["split"]["train"]], y.loc[result["split"]["train"]])
     leaky_auc = roc_auc_score(y.loc[test], leak.predict_proba(full_last_day.loc[test])[:, 1])
@@ -64,6 +69,8 @@ def run(root=ROOT):
     fig.tight_layout()
     fig.savefig(out / "silhouette.png", dpi=160)
     plt.close(fig)
+    # PCA проецирует пять стандартизованных признаков в две координаты для графика.
+    # Цвет каждой точки берём из уже обученного KMeans.
     scaled = StandardScaler().fit_transform(X[STYLE_FEATURES])
     pca = PCA(n_components=2).fit(scaled)
     coords = pca.transform(scaled)
@@ -78,6 +85,8 @@ def run(root=ROOT):
     fig.tight_layout()
     fig.savefig(out / "clusters_pca.png", dpi=160)
     plt.close(fig)
+    # ROC показывает долю обнаруженных ушедших и долю ложных тревог
+    # среди вернувшихся при разных порогах риска.
     fig, ax = plt.subplots()
     for name, probabilities in result["probabilities"].items():
         fpr, tpr, _ = roc_curve(y.loc[test], probabilities)
@@ -97,6 +106,7 @@ def run(root=ROOT):
     fig.savefig(out / "feature_importance.png", dpi=160)
     plt.close(fig)
     pd.DataFrame(result["probabilities"], index=test).assign(churned=y.loc[test]).to_csv(out / "test_predictions.csv")
+    # Сохраняем окна, параметры, метрики, идентификаторы разбиения и версии библиотек.
     audit = dict(
         seed=42,
         players=len(X),
